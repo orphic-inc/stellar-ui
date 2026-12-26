@@ -33,10 +33,12 @@ const SettingSelect = <T extends string>({
   onChange,
   labelClassName,
   required,
+  disabled,
   describedBy
 }: FieldProps<T> & {
   label: string;
   options: Option<T>[];
+  disabled?: boolean;
   describedBy?: string;
 }) => (
   <>
@@ -47,6 +49,7 @@ const SettingSelect = <T extends string>({
     <select
       id={id}
       data-st="field"
+      disabled={disabled}
       value={value}
       aria-describedby={describedBy}
       onChange={(e) => onChange(e.target.value as T)}
@@ -72,28 +75,30 @@ export const RegistrationStatusField = (
   </div>
 );
 
-/**
- * Where a community's new releases are announced on IRC (ADR-0030,
- * stellar-api#328): public `#announce`, or a channel only its verified
- * members can join. It is easy to read as a privacy switch, which it is not,
- * so the help text says what it does and does not do.
- */
-export const AnnounceVisibilityField = (
-  props: FieldProps<AnnounceVisibility>
-) => {
+// Display the effective route while preserving the preference for open registration.
+export const AnnounceVisibilityField = ({
+  registrationStatus,
+  ...props
+}: FieldProps<AnnounceVisibility> & {
+  registrationStatus: RegistrationStatus;
+}) => {
+  const forcedPrivate = registrationStatus !== 'open';
   const helpId = `${props.id}-help`;
   return (
     <div className="max-w-xs">
       <SettingSelect
         {...props}
+        value={forcedPrivate ? 'PRIVATE' : props.value}
+        disabled={forcedPrivate}
         label="Release announcements"
         options={ANNOUNCE_VISIBILITIES}
         describedBy={helpId}
       />
       <p id={helpId} data-st="meta" className="text-xs mt-1">
-        Routes IRC announcements only: it never hides releases or limits
-        downloads. Only members with a verified IRC nick can join the private
-        channel. Switching back to public is not retroactive.
+        Only open communities can choose where to announce releases. Invite-only
+        and closed communities have members-only catalogs, so announcements
+        always go to their private channel. Only members with a verified IRC
+        nick can join. Switching back to public is not retroactive.
       </p>
     </div>
   );
