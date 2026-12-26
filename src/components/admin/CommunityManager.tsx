@@ -148,6 +148,7 @@ const EditRow = ({
             />
             <AnnounceVisibilityField
               id={`edit-cm-announce-${community.id}`}
+              registrationStatus={registrationStatus}
               value={announceVisibility}
               onChange={setAnnounceVisibility}
               labelClassName="block mb-1"
@@ -428,6 +429,7 @@ const CommunityManager = () => {
           />
           <AnnounceVisibilityField
             id="cm-announce"
+            registrationStatus={newStatus}
             value={newAnnounce}
             onChange={setNewAnnounce}
             labelClassName="block text-sm font-medium mb-1"

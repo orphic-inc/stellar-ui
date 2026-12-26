@@ -45,10 +45,13 @@ const community = (announceVisibility?: 'PUBLIC' | 'PRIVATE') => ({
   _count: { releases: 2 }
 });
 
-const openEditRow = async (announceVisibility?: 'PUBLIC' | 'PRIVATE') => {
+const openEditRow = async (
+  announceVisibility?: 'PUBLIC' | 'PRIVATE',
+  registrationStatus = 'open'
+) => {
   const user = userEvent.setup();
   mockGetCommunitiesQuery.mockReturnValue({
-    data: { data: [community(announceVisibility)] },
+    data: { data: [{ ...community(announceVisibility), registrationStatus }] },
     isLoading: false,
     error: undefined
   });
@@ -77,14 +80,50 @@ describe('CommunityManager release announcements', () => {
 
   it('shows public when the community has no setting', async () => {
     const { select } = await openEditRow();
+    expect(select).toBeEnabled();
     expect(select).toHaveValue('PUBLIC');
   });
 
   it('says what the setting does and does not do', async () => {
     const { select } = await openEditRow();
     expect(select).toHaveAccessibleDescription(
-      /never hides releases or limits downloads.*verified IRC nick.*not retroactive/i
+      /open communities.*invite.only.*closed.*members.only.*verified IRC nick.*not retroactive/i
     );
+  });
+
+  it.each(['invite', 'closed'])(
+    'locks %s announcements to private in the edit row',
+    async (status) => {
+      const { select, user, row } = await openEditRow('PUBLIC', status);
+      expect(select).toBeDisabled();
+      expect(select).toHaveValue('PRIVATE');
+      expect(select).toHaveAccessibleDescription(/members.only/i);
+      await user.selectOptions(
+        within(row).getByLabelText(/^registration/i),
+        'open'
+      );
+      expect(select).toBeEnabled();
+      expect(select).toHaveValue('PUBLIC');
+    }
+  );
+
+  it('follows registration changes without losing the open preference on create', async () => {
+    const user = userEvent.setup();
+    mockGetCommunitiesQuery.mockReturnValue({
+      data: { data: [] },
+      isLoading: false
+    });
+    renderWithProviders(<CommunityManager />);
+    const status = screen.getByLabelText(/^registration/i);
+    const select = screen.getByLabelText(/release announcements/i);
+    for (const restricted of ['invite', 'closed']) {
+      await user.selectOptions(status, restricted);
+      expect(select).toBeDisabled();
+      expect(select).toHaveValue('PRIVATE');
+      await user.selectOptions(status, 'open');
+      expect(select).toBeEnabled();
+      expect(select).toHaveValue('PUBLIC');
+    }
   });
 
   it('sends the chosen setting when the edit row saves', async () => {
