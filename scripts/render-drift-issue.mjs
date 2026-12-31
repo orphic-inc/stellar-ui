@@ -50,7 +50,7 @@ which is exactly the state that shipped three runtime bugs in [#271](https://git
 | vendored here | \`${report.vendoredVersion}\` |
 | checked | ${report.checkedAt} |
 | source | ${report.source} |
-${section('Paths stellar-api serves that are not vendored', report.pathsAdded)}${section('Paths vendored here that stellar-api no longer serves', report.pathsRemoved)}${section('Paths whose shape changed under us', report.changedPaths)}${section('Schemas added upstream', report.schemasAdded)}${section('Schemas removed upstream', report.schemasRemoved)}
+${section('Paths stellar-api serves that are not vendored', report.pathsAdded)}${section('Paths vendored here that stellar-api no longer serves', report.pathsRemoved)}${section('Paths whose shape changed under us', report.changedPaths)}${section('Schemas added upstream', report.schemasAdded)}${section('Schemas removed upstream', report.schemasRemoved)}${section('Schemas whose shape changed under us', report.changedSchemas ?? [])}
 ## What to do
 
 \`\`\`bash

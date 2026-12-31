@@ -39,6 +39,7 @@ All notable changes to stellar-ui are documented here.
 
 ### Fixed
 
+- **The contract drift report names schemas that changed in place** (#314). Both the CLI and the tracking issue list them even when the paths referring to them are unchanged.
 - **A staff-only rank no longer sees release controls the api refuses** (#390). On a release page, the tag **×** and the history **Revert** button now need `communities_manage`, as the api requires. Before, a rank with only `staff` saw both, and each answered 403. Editing the release's details still admits staff and the release's contributors, as the api does.
 
 - **Community Manager shows private announcements for invite-only and closed communities** (#489, stellar-api#928). Both forms lock the field while the catalog is members-only and restore the selected preference when registration reopens. Deploy the API fix first.
