@@ -134,6 +134,14 @@ const changedPaths = upstreamPaths
   .filter((p) => vendoredPaths.includes(p))
   .filter((p) => stable(upstream.spec.paths[p]) !== stable(vendored.paths[p]));
 
+const changedSchemas = upstreamSchemas
+  .filter((name) => vendoredSchemas.includes(name))
+  .filter(
+    (name) =>
+      stable(upstream.spec.components.schemas[name]) !==
+      stable(vendored.components.schemas[name])
+  );
+
 const report = {
   checkedAt: new Date().toISOString(),
   source: upstream.source,
@@ -147,6 +155,7 @@ const report = {
   changedPaths,
   schemasAdded: missingFrom(upstreamSchemas, vendoredSchemas),
   schemasRemoved: missingFrom(vendoredSchemas, upstreamSchemas),
+  changedSchemas,
   // Identifies THIS upstream state. The workflow comments only when it moves, so
   // a drift left open for a week does not generate a week of duplicate comments.
   fingerprint: digest(`${upstreamVersion} ${upstreamBody}`).slice(0, 16)
@@ -202,6 +211,10 @@ if (bodyDrift) {
   if (report.schemasRemoved.length)
     console.error(
       `Schemas removed (${report.schemasRemoved.length}):\n${list(report.schemasRemoved)}`
+    );
+  if (report.changedSchemas.length)
+    console.error(
+      `Schemas whose shape changed (${report.changedSchemas.length}):\n${list(report.changedSchemas)}`
     );
 } else {
   console.error(
